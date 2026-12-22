@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Shivang’s Board Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff0f7;--card:#fff;--ink:#4a0d34;--mute:#87476c;--line:#f5c2de;--hi:#b81472;--on:#fff;--mark:#ff9fd3;--red:#b3261e;--green:#24734f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1e0a18;--card:#33112a;--ink:#ffe9f5;--mute:#e0a8ca;--line:#63264e;--hi:#ff70c1;--on:#2b0620;--mark:#a3125f;--red:#ff9a86;--green:#70d5a6;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:18px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+h1,h2,h3,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 8px;line-height:1.1}
+h3{margin-top:22px}
+main{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+section{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:18px max(18px,calc(50% - 380px)) 40px}
+nav{display:flex;overflow-x:auto;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1 0 auto;border:0;border-radius:0;background:none;min-height:58px}
+nav .on{box-shadow:inset 0 5px var(--hi);font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+button{cursor:pointer}.go{background:var(--hi);color:var(--on);border-color:var(--hi);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.row label{flex:1;display:flex;gap:12px;align-items:center;min-height:34px}
+input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--green)}
+.box{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.big{font-size:84px}.big mark{background:linear-gradient(transparent 58%,var(--mark) 58%);color:inherit}
+small{color:var(--mute)}.bad{color:var(--red)}.ok{color:var(--green)}
+progress{width:100%;height:12px;accent-color:var(--green)}
+textarea{width:100%;min-height:45vh}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal button{padding:0;min-height:52px}.cal .x{text-decoration:line-through 3px var(--red);color:var(--mute)}
+.cal .t{border:3px solid var(--ink)}.cal .e{background:var(--hi);color:var(--on)}
+#demo{background:var(--hi);color:var(--on);padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#demo button{background:var(--on);color:var(--hi)}
+#demo[hidden]{display:none}
+.box{border:1px solid var(--line);box-shadow:0 8px 24px #c0147a1f;border-radius:22px}
+h2{font-size:32px;color:var(--hi)}button{border-radius:99px}nav button{border-radius:0}.cal button{border-radius:14px}
+input[type=checkbox],progress{accent-color:var(--hi)}
+</style>
+<style>
+.subject-0{color:#2477b8}.subject-1{color:#16845d}.subject-2{color:#a35bc5}
+.box,.panel{background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--mark) 12%,var(--card)));border:1px solid var(--line);box-shadow:0 8px 24px #c0147a1f;border-radius:22px;padding:16px;margin:12px 0}
+textarea,input,select{background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--mark) 15%,var(--card)))}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.days{font:800 clamp(44px,12vw,76px) 'Bricolage Grotesque';color:var(--hi);line-height:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--mark) 19%,var(--card)));padding:12px;border-radius:16px;border:1px solid var(--line)}.metric b{font-size:23px;display:block}
+textarea{min-height:180px}.chapter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chapter>*{min-width:0}
+button:active{transform:scale(.98)}.muted{color:var(--mute)}.subjectline{font-weight:700}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}section{padding-top:28px}}
+</style></head><body><main></main><nav></nav>
+<script>
+const KEY='shivang-planner-v1',EXAM='2027-02-08',NEW='2026-12-30',MOCK='2027-02-03';
+const names=('Rotational Dynamics|Mechanical Properties of Fluids|Kinetic Theory of Gases and Radiation|Thermodynamics|Oscillations|Superposition of Waves|Wave Optics|Electrostatics|Current Electricity|Magnetic Fields due to Electric Current|Magnetic Materials|Electromagnetic Induction|AC Circuits|Dual Nature of Radiation and Matter|Structure of Atoms and Nuclei|Semiconductor Devices|Solid State|Solutions|Ionic Equilibria|Chemical Thermodynamics|Electrochemistry|Chemical Kinetics|Elements of Groups 16, 17 and 18|Transition and Inner Transition Elements|Coordination Compounds|Halogen Derivatives|Alcohols, Phenols and Ethers|Aldehydes, Ketones and Carboxylic Acids|Amines|Biomolecules|Introduction to Polymer Chemistry|Green Chemistry and Nanochemistry|Mathematical Logic|Matrices|Trigonometric Functions|Pair of Straight Lines|Vectors|Line and Plane|Linear Programming|Differentiation|Applications of Derivatives|Indefinite Integration|Definite Integration|Application of Definite Integration|Differential Equations|Probability Distributions|Binomial Distribution').split('|');
+const SUB=['Physics','Chemistry','Maths & Statistics'],sub=i=>i<16?0:i<32?1:2;
+const REV=[[16,0,32],[17,1,33],[18,2,35],[19,3,36],[20,7,37],[21,8,38],[22,11,23],[24,15,25],[26,30,31],[]],revised=REV.flat();
+const TABS=['Home','Plan','Chapters','Weekly','My notes','Calendar'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),date=s=>new Date(s+'T12:00:00'),add=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((date(b)-date(a))/864e5),fmt=s=>date(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({k:2,man:{},pyq:{},todos:[],run:null,days:{},selected:[],waste:0});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{};if(!S)S=fresh();
+S.days||={};S.todos||=[];S.selected||=[];S.waste||=0;let T=iso(new Date()),noteDate=T;
+const day=d=>S.days[d]||(S.days[d]={}),get=d=>S.days[d]||{},secs=d=>get(d).sec||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Saving failed. Please check browser storage settings.')}}
+const count=i=>Object.values(S.days).reduce((n,v)=>n+(v.done||[]).filter(x=>x==i).length,0);
+const isDone=i=>revised.includes(i)||!!S.man[i]||count(i)>=S.k;
+const ch=i=>`<span class="subject-${sub(i)}">${SUB[sub(i)]}</span> · ${names[i]}`;
+const clockFmt=s=>{s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+function elapsed(){return S.run?.mode==='study'?(Date.now()-S.run.at)/1000:0}
+function wastedNow(){return (S.waste||0)+(S.run?.mode==='waste'?(Date.now()-S.run.at)/1000:0)}
+function studiedToday(){return secs(T)+elapsed()}
+function studyTotal(){return Object.keys(S.days).reduce((n,d)=>n+secs(d),0)+elapsed()}
+function chapterToday(i){return get(T).chapterSec?.[i]||0}
+function chapterTotal(i){return Object.values(S.days).reduce((n,d)=>n+(d.chapterSec?.[i]||0),0)}
+function startStudy(i){if(S.run?.mode==='waste'){S.waste=wastedNow();S.run=null}if(S.run?.mode==='study')pauseStudy();S.activeChapter=i;S.run={mode:'study',at:Date.now(),chapter:i};save();render()}
+function pauseStudy(){if(!S.run||S.run.mode!=='study')return;let s=(Date.now()-S.run.at)/1000,d=day(T),i=S.run.chapter;d.sec=(d.sec||0)+s;d.chapterSec||={};d.chapterSec[i]=(d.chapterSec[i]||0)+s;d.done||=[];if(!d.done.includes(i)&&d.chapterSec[i]>=1)d.done.push(i);S.run={mode:'waste',at:Date.now()};save()}
+function plan(){let left=[[],[],[]];names.forEach((n,i)=>{if(revised.includes(i)||S.man[i])return;for(let j=count(i);j<S.k;j++)left[sub(i)].push(i)});let out={},d=T>NEW?T:NEW;while(left.some(a=>a.length)){let a=left.filter(x=>x.length).sort((x,y)=>y.length-x.length);out[d]=a.length>1?[a[0].shift(),a[1].shift()]:a[0].splice(0,2);d=add(d,1)}return out}
+function streak(){let n=0,d=T;if(secs(T)<28800&&S.run?.mode!=='study')d=add(d,-1);while(secs(d)>=28800){n++;d=add(d,-1)}return n}
+function sleep(v){if(!v.bed||!v.wake)return '—';let m=t=>+t.slice(0,2)*60+ +t.slice(3);return ((m(v.wake)-m(v.bed)+1440)%1440/60).toFixed(1)+' h'}
+function pct(){let done=names.filter(isDone).length;return Math.round(done/names.length*100)}
+function week(){let start=add(T,-date(T).getDay()),out='';for(let j=0;j<7;j++){let d=add(start,j),actual=secs(d)/3600,w=get(d).waste||0;out+=`<div class="row"><label>${fmt(d)}</label><b>${actual.toFixed(1)}h / 8h</b><small>Wasted ${clockFmt(w)}</small></div>`}return out}
+function render(){
+ let p=plan(),v=get(T),days=Math.max(0,diff(T,EXAM)),todayCh=S.selected||[];
+ let home=`<div class="topline"><div><h2>Hi Shivang ✨</h2><small>Boards · 8 February 2027</small></div><div style="text-align:right"><small>DAYS LEFT</small><div class="days">${days}</div></div></div>
+ <div class="grid">
+ <div class="metric">📚 <small>Covered</small><b>${pct()}%</b></div><div class="metric">🔥 <small>Day streak</small><b>${streak()} days</b></div><div class="metric">🌙 <small>Hours slept</small><b>${sleep(v)}</b></div>
+ <div class="metric">⏱️ <small>Today</small><b>${(studiedToday()/3600).toFixed(1)} h</b></div><div class="metric">📆 <small>This week</small><b>${Array.from({length:7},(_,i)=>secs(add(T,-i))).reduce((a,b)=>a+b,0)/3600|0} h</b></div><div class="metric">🏆 <small>Total study</small><b>${(studyTotal()/3600).toFixed(1)} h</b></div></div>
+ <div class="box"><h3>To do today 🌸</h3><p class="muted">Choose today's chapters, then start a chapter stopwatch.</p><select id="pickChapter">${names.map((n,i)=>`<option value="${i}">${SUB[sub(i)]} · ${n}</option>`).join('')}</select> <button class="go" data-a="pick">Add chapter</button>
+ ${todayCh.map(i=>`<div class="row"><label><span>${ch(i)}<br><small>Today ${clockFmt(chapterToday(i))} · Total ${clockFmt(chapterTotal(i))}</small></span></label><button class="go" data-a="chapter" data-v="${i}">${S.run?.mode==='study'&&S.run.chapter==i?'Timing…':'Start'}</button></div>`).join('')}
+ <div class="box"><small>STUDY STOPWATCH</small><div class="days" style="font-size:42px">${clockFmt(studiedToday())}</div><button class="go" data-a="toggle">${S.run?.mode==='study'?'Pause study':'Resume study'}</button> <button data-a="finish">Finish session</button><p>⏳ Time wasted: <b>${clockFmt(wastedNow())}</b> <small>(runs automatically while study is paused)</small></p></div></div>
+ <div class="box"><h3>Sleep log 🌙</h3>Bed <input type="time" data-a="bed" value="${v.bed||''}"> Wake <input type="time" data-a="wake" value="${v.wake||''}"> <b>${sleep(v)}</b></div>
+ <div class="box"><h3>Done for the day 🌷</h3><p>Productive time: <b>${clockFmt(studiedToday())}</b></p><p>Time wasted: <b>${clockFmt(wastedNow())}</b></p><p>Focus: <b>${(studiedToday()+wastedNow())?Math.round(studiedToday()/(studiedToday()+wastedNow())*100):0}%</b></p><p>🛌 Sleep well, recharge, and celebrate every little win.</p><p><label>How I fell short today</label><textarea id="shortfall" placeholder="What got in the way? What will I adjust?">${esc(v.shortfall||'')}</textarea></p><p><label>Next day's target</label><select id="nextTarget">${names.map((n,i)=>`<option value="${i}" ${v.nextTarget==i?'selected':''}>${SUB[sub(i)]} · ${n}</option>`).join('')}</select> <button data-a="target">Set target</button></p><p>💗 Small steps count. Rest, reset, and come back stronger tomorrow.</p><button class="go" data-a="log">Save today's log</button></div>`;
+ let planHTML=`<h2>Plan & chapter records</h2><p>Three finished chapters a day · Day 10 is catch-up · past-year mocks only early morning from 3–7 Feb.</p><h3>10-day revision plan</h3>${REV.map((arr,k)=>`<div class="row"><b>Day ${k+1}</b><span>${arr.length?arr.map(i=>names[i]).join(' · '):'Catch-up day — clear pending chapters'}</span></div>`).join('')}<div class="box"><b>Mock window:</b> 3–7 February, early morning only. No mocks scheduled outside this window.</div><h3>Tomorrow's selected target</h3>${get(add(T, -1)).plannedTarget!=null?ch(get(add(T,-1)).plannedTarget):'Set a target in Done for the day.'}<h3>Today's plan</h3>${(p[T]||[]).map(i=>`<div class="row">${ch(i)}</div>`).join('')||'<p>Choose your chapters on Home. Day 10 is reserved for catch-up.</p>'}
+ <h3>All chapter study records</h3>${names.map((n,i)=>`<div class="box"><b>${ch(i)}</b><p>Total ${clockFmt(chapterTotal(i))} · ${Object.values(S.days).filter(d=>(d.chapterSec?.[i]||0)>0).length} days</p>${Object.entries(S.days).filter(([d,x])=>(x.chapterSec?.[i]||0)>0).map(([d,x])=>`<small>${fmt(d)} · ${clockFmt(x.chapterSec[i])}</small>`).join('<br>')||'<small>No timed sessions yet</small>'}</div>`).join('')}`;
+ let chapters=`<h2>Chapters</h2><p>${names.filter(isDone).length} / ${names.length} covered</p>${[0,1,2].map(j=>`<h3 class="subject-${j}">${SUB[j]}</h3>`+names.map((n,i)=>i).filter(i=>sub(i)==j).map(i=>`<div class="row"><label><input type="checkbox" data-a="done" data-v="${i}" ${isDone(i)?'checked':''}>${n}</label></div>`).join('')).join('')}`;
+ let weekly=`<h2>Weekly view 📅</h2><div class="box"><b>Plan vs actual</b><p>Daily target: 8 hours. Actual time is measured by your stopwatch.</p>${week()}</div><div class="box"><h3>Weekly totals</h3><p>Planned: 56 hours</p><p>Actual: ${(Array.from({length:7},(_,i)=>secs(add(T,-i))).reduce((a,b)=>a+b,0)/3600).toFixed(1)} hours</p><p>Wasted this week: ${clockFmt(Array.from({length:7},(_,i)=>get(add(T,-i)).waste||0).reduce((a,b)=>a+b,0))}</p></div>`;
+ let notes=`<h2>My notes 📝</h2><input type="date" id="noteDate" value="${noteDate}"><textarea id="note" placeholder="What did you learn today?">${esc(get(noteDate).note||'')}</textarea><h3>Past entries</h3>${Object.entries(S.days).filter(([d,v])=>v.note).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>`<div class="box"><b>${fmt(d)}</b><p>${esc(v.note)}</p></div>`).join('')}`;
+ let cal=`<h2>Calendar</h2><p>${days} days left until Boards.</p><div class="box">3–7 February: early-morning past-year mocks only. 8 February: Boards begin.</div>`;
+ [home,planHTML,chapters,weekly,notes,cal].forEach((h,i)=>main.children[i].innerHTML=h);
+}
+const main=document.querySelector('main'),nav=document.querySelector('nav');TABS.forEach((t,i)=>{main.appendChild(document.createElement('section'));let b=document.createElement('button');b.textContent=t;b.onclick=()=>main.scrollTo({left:i*main.clientWidth,behavior:'smooth'});nav.appendChild(b)});main.onscroll=()=>[...nav.children].forEach((b,i)=>b.classList.toggle('on',Math.round(main.scrollLeft/main.clientWidth)==i));
+document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b)return;let a=b.dataset.a,v=+b.dataset.v;
+ if(a==='pick'){let i=+document.getElementById('pickChapter').value;if(!S.selected.includes(i))S.selected.push(i)}
+ if(a==='target'){day(T).nextTarget=+document.getElementById('nextTarget').value;day(add(T,1)).plannedTarget=day(T).nextTarget}
+ if(a==='chapter')startStudy(v);
+ if(a==='toggle'){if(S.run?.mode==='study')pauseStudy();else{if(S.run?.mode==='waste')S.waste=wastedNow();S.run={mode:'study',at:Date.now(),chapter:S.activeChapter??S.selected[0]??0}}}
+ if(a==='finish'){if(S.run?.mode==='study')pauseStudy();let d=day(T);d.waste=wastedNow();d.productive=secs(T);S.run=null;S.waste=0;save()}
+ if(a==='log'){if(S.run?.mode==='study')pauseStudy();let d=day(T);d.waste=wastedNow();d.productive=secs(T);d.log=true;S.waste=0;S.run=null}
+ save();render()});
+document.addEventListener('change',e=>{let el=e.target,a=el.dataset.a;if(a==='bed'||a==='wake')day(T)[a]=el.value;if(a==='done'){let i=+el.dataset.v;S.man[i]=el.checked}if(el.id==='noteDate'){noteDate=el.value;render()}if(el.id==='shortfall')day(T).shortfall=el.value;save();if(a!=='bed'&&a!=='wake')render()});
+document.addEventListener('input',e=>{if(e.target.id==='note'){day(noteDate).note=e.target.value;save()}});
+setInterval(()=>{if(S.run?.mode==='study'){let el=document.querySelector('section .days');if(el)render()}},1000);
+addEventListener('beforeunload',()=>{if(S.run?.mode==='study'){let s=(Date.now()-S.run.at)/1000,d=day(T);d.sec=(d.sec||0)+s;d.chapterSec||={};let i=S.run.chapter;d.chapterSec[i]=(d.chapterSec[i]||0)+s;S.run.at=Date.now();save()}});
+render();
+</script></body></html>
